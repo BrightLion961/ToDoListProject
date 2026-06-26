@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - To-Do List</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1>To-Do List</h1>
+            
+            <!-- Login Form -->
+            <div id="loginSection">
+                <p class="login-subtitle">Sign in to your account</p>
+                
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email or Username</label>
+                        <input 
+                            type="text" 
+                            id="loginEmail" 
+                            name="loginEmail" 
+                            required 
+                            placeholder="Enter your email or username"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input 
+                            type="password" 
+                            id="loginPassword" 
+                            name="loginPassword" 
+                            required 
+                            placeholder="Enter your password"
+                        />
+                    </div>
+
+                    <div class="form-group checkbox">
+                        <input type="checkbox" id="remember" name="remember" />
+                        <label for="remember">Remember me</label>
+                    </div>
+
+                    <button type="submit" class="login-btn">Sign In</button>
+                </form>
+
+                <div id="loginErrorMessage" class="error-message"></div>
+
+                <div class="toggle-form">
+                    <p>Don't have an account? <a href="#" onclick="toggleForms(event)">Sign Up</a></p>
+                </div>
+            </div>
+
+            <!-- Sign Up Form -->
+            <div id="signupSection" style="display: none;">
+                <p class="login-subtitle">Create your account</p>
+                
+                <form id="signupForm" onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input 
+                            type="text" 
+                            id="fullName" 
+                            name="fullName" 
+                            required 
+                            placeholder="Enter your full name"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input 
+                            type="email" 
+                            id="signupEmail" 
+                            name="signupEmail" 
+                            required 
+                            placeholder="Enter your email"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input 
+                            type="password" 
+                            id="signupPassword" 
+                            name="signupPassword" 
+                            required 
+                            placeholder="Enter your password (min 6 characters)"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            name="confirmPassword" 
+                            required 
+                            placeholder="Confirm your password"
+                        />
+                    </div>
+
+                    <button type="submit" class="login-btn">Create Account</button>
+                </form>
+
+                <div id="signupErrorMessage" class="error-message"></div>
+                <div id="signupSuccess" class="success-message" style="display:none;">Account successfully created</div>
+
+                <div class="toggle-form">
+                    <p>Already have an account? <a href="#" onclick="toggleForms(event)">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize users database
+        function initializeUsers() {
+            if (!localStorage.getItem('users')) {
+                const defaultUsers = [
+                    { email: 'test@example.com', password: 'password123', name: 'Test User' }
+                ];
+                localStorage.setItem('users', JSON.stringify(defaultUsers));
+            }
+        }
+
+        // Check if already logged in
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            window.location.href = 'index.html';
+        }
+
+        // Initialize on page load
+        initializeUsers();
+
+        function toggleForms(event) {
+            if (event && event.preventDefault) event.preventDefault();
+            const loginSection = document.getElementById('loginSection');
+            const signupSection = document.getElementById('signupSection');
+            
+            loginSection.style.display = loginSection.style.display === 'none' ? 'block' : 'none';
+            signupSection.style.display = signupSection.style.display === 'none' ? 'block' : 'none';
+            
+            // Clear error messages
+            document.getElementById('loginErrorMessage').style.display = 'none';
+            document.getElementById('signupErrorMessage').style.display = 'none';
+            document.getElementById('signupSuccess').style.display = 'none';
+            
+            // Clear form fields
+            document.getElementById('loginForm').reset();
+            document.getElementById('signupForm').reset();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const errorMessage = document.getElementById('loginErrorMessage');
+
+            // Validation
+            if (email === '' || password === '') {
+                errorMessage.textContent = 'Please enter both email and password';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            // Get users from storage
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                // Successful login
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userEmail', email);
+                localStorage.setItem('userName', user.name);
+                window.location.href = 'index.html';
+            } else {
+                errorMessage.textContent = 'Invalid email or password';
+                errorMessage.style.display = 'block';
+            }
+        }
+
+        function handleSignup(event) {
+            event.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value.trim();
+            const confirmPassword = document.getElementById('confirmPassword').value.trim();
+            const errorMessage = document.getElementById('signupErrorMessage');
+
+            // Validation
+            if (!fullName || !email || !password || !confirmPassword) {
+                errorMessage.textContent = 'Please fill in all fields';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 6) {
+                errorMessage.textContent = 'Password must be at least 6 characters';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                errorMessage.textContent = 'Passwords do not match';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            // Check if email already exists
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            if (users.some(u => u.email === email)) {
+                errorMessage.textContent = 'Email already registered';
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            // Add new user
+            users.push({ email, password, name: fullName });
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // Show success message and return to login (do not auto-login)
+            const successEl = document.getElementById('signupSuccess');
+            successEl.textContent = 'Account successfully created';
+            successEl.style.display = 'block';
+
+            // After short delay, switch to login form and prefill email
+            setTimeout(() => {
+                successEl.style.display = 'none';
+                const loginSection = document.getElementById('loginSection');
+                const signupSection = document.getElementById('signupSection');
+                loginSection.style.display = 'block';
+                signupSection.style.display = 'none';
+                document.getElementById('loginForm').reset();
+                document.getElementById('signupForm').reset();
+                document.getElementById('loginEmail').value = email;
+            }, 1400);
+        }
+    </script>
+</body>
+</html>
